@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting setup</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#101418;--mute:#56616b;--line:#dde1e4;--soft:#f3f4f5;--hit:#ffd84a;--mark:#fff3bf;--bad:#b3321c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid #3a7bd5;outline-offset:1px}
+[hidden]{display:none!important}
+p{margin:0}
+small,.mute{color:var(--mute);font-size:13px}
+.bad{color:var(--bad)}
+.link{border:0;padding:2px 4px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;padding:11px 22px}
+.primary:hover{background:var(--ink);opacity:.88}
+main{flex:1 0 auto;width:100%;max-width:1280px;margin:0 auto;padding:36px 24px 28px;display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,25vw,330px);gap:0 clamp(40px,9vw,128px);align-items:start}
+#title{font-size:28px;line-height:1.2;font-weight:700;border:0;background:none;padding:0;width:100%;border-radius:4px}
+#title:hover{background:var(--soft)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 16px;margin-top:28px}
+.row>h2{font-size:15px;font-weight:600;color:var(--mute);margin:8px 0 0}
+/* people */
+#people{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.chip{display:flex;align-items:center;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+.chip.optional{border-style:dashed;border-color:#9aa4ab}
+.chip.new{background:var(--mark)}
+.chip.busy{border-color:var(--bad);color:var(--bad)}
+.chip button{border:0;border-radius:20px;padding:7px 4px 7px 14px}
+.chip button+button{padding:7px 12px 7px 6px;color:var(--mute);font-size:13px}
+.chip small{color:inherit}
+.find{position:relative;width:170px}
+.find input{width:100%;padding:7px 14px;border:1px solid var(--line);border-radius:20px;background:var(--soft)}
+#results{position:absolute;z-index:5;top:42px;left:0;width:260px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;overflow:hidden}
+#results:empty{display:none}
+#results button{display:block;width:100%;text-align:left;border:0;border-radius:0}
+#info{position:absolute;z-index:6;width:250px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0003;padding:14px}
+#info p{margin:4px 0 0;font-size:14px}
+#info button{margin-top:12px}
+/* length */
+.len{display:flex;flex-wrap:wrap;gap:8px}
+.len button,.own{border:1px solid var(--line);border-radius:8px;padding:7px 14px}
+#durs{display:flex;gap:8px}
+.len [aria-pressed=true],.own.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.own{display:flex;align-items:center;gap:6px;padding-block:0}
+.own input{width:66px;border:0;background:none;padding:7px 0;appearance:textfield;-moz-appearance:textfield}
+.own input::-webkit-inner-spin-button{display:none}
+.own input::placeholder{color:var(--mute)}
+.own:focus-within{outline:3px solid #3a7bd5;outline-offset:1px}.own input:focus{outline:0}
+/* times */
+#slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.slot{text-align:left;padding:12px 14px;border-radius:10px}
+.slot b{display:block;font-size:16px}
+.slot small{display:block}
+.slot[aria-pressed=true]{background:var(--hit);border-color:var(--hit)}
+.slot[aria-pressed=true] small{color:#8f2411}
+#detail{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-height:32px}
+#detail button{font-size:13px;padding:5px 10px}
+/* preferences */
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+#prefsum.new{background:var(--mark);border-radius:6px}
+#prefs{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--soft)}
+.rule{display:flex;align-items:center;gap:4px;padding:5px 0}
+.rule.off label{opacity:.6}
+.rule label{flex:1;display:flex;gap:10px;align-items:center;line-height:1.3;cursor:pointer}
+.rule small{display:block}
+.rule input{width:17px;height:17px;accent-color:var(--ink);flex:none}
+.rule button{font-size:13px;padding:5px 9px;background:var(--bg)}
+.rule .x{border:0;background:none;color:var(--mute)}
+#preset{margin-top:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-width:100%}
+/* calendars */
+aside{padding-top:6px}
+aside h2{font-size:15px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
+.cal{display:grid;grid-template-columns:48px repeat(5,minmax(0,1fr));--r:25px}
+#day{grid-template-columns:48px minmax(0,1fr)}
+.cal .day{text-align:center;padding-bottom:10px;font-weight:600;font-size:14px}
+.hours div{height:calc(var(--r)*2);font-size:13px;color:var(--mute);transform:translateY(-9px)}
+.col{position:relative;border-left:1px solid var(--line)}
+.cell{display:block;width:100%;height:var(--r);border:0;border-radius:0;padding:0;border-bottom:1px solid transparent}
+.cell:nth-child(2n){border-bottom-color:var(--line)}
+.cell:hover{background:var(--mark)!important}
+.block{position:absolute;left:0;right:0;pointer-events:none;background:#eceef0;color:var(--mute);font-size:13px;line-height:1.2;padding:4px 10px;overflow:hidden}
+.works{position:absolute;left:3px;right:3px;border-radius:5px;pointer-events:none;border:1px solid #6fa3d8;background:repeating-linear-gradient(135deg,#8fbce8aa 0 5px,#e3effb 5px 11px)}
+.ev{position:absolute;left:3px;right:3px;border-radius:5px;background:#dfe4e8;font-size:13px;line-height:1.2;padding:4px 7px;overflow:hidden;pointer-events:none}
+.opt{position:absolute;left:3px;right:3px;min-height:18px;border:2px solid #d96f00;background:repeating-linear-gradient(135deg,#ffc078 0 5px,#ffe3c2 5px 11px);border-radius:5px;padding:1px 5px;font-size:13px;font-weight:700;text-align:left;line-height:1.2;overflow:hidden}
+.opt:hover{background:#ffc078}
+.opt.on{background:var(--hit);border-color:var(--ink);z-index:2}
+/* assistant */
+footer{position:sticky;bottom:0;z-index:7;border-top:1px solid var(--line);padding:10px 24px 14px;background:var(--bg)}
+footer>*{max-width:1232px;margin-inline:auto}
+#reply{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:32px;margin-bottom:6px;font-size:14px}
+#reply button{padding:4px 10px;font-size:13px}
+form.cmd{display:flex;gap:8px}
+#cmd{flex:1;padding:10px 14px;border:1px solid #9aa4ab;border-radius:10px;background:var(--bg);font-size:16px}
+.cmd .primary{padding:9px 18px}
+#log{max-height:170px;overflow-y:auto;border-bottom:1px solid var(--line);margin-bottom:8px}
+#log p{padding:4px 0}
+/* dialogs */
+dialog{border:0;border-radius:14px;padding:24px;max-width:460px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0007}
+dialog h2{font-size:21px;margin:0}
+#dlg p{margin-top:10px}
+.end{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#weekdlg{max-width:920px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.head h2{flex:1 0 auto}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px}
+.key label{display:flex;gap:7px;align-items:center;cursor:pointer;margin-left:auto}
+.key span{display:flex;gap:7px;align-items:center}
+.key i{position:static;width:22px;height:16px;min-height:0;flex:none;padding:0;border-radius:4px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding-top:24px}aside{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}}
+@media(max-width:560px){main{padding-inline:16px}footer{padding-inline:16px}.row{grid-template-columns:minmax(0,1fr)}.row>h2{margin:0}#durs,.len{gap:6px}.len button{padding-inline:11px}#title{font-size:23px}dialog{padding:16px}#weekdlg .cal{grid-template-columns:42px repeat(5,minmax(0,1fr))}#weekdlg .ev,#weekdlg .opt{padding:2px;overflow-wrap:anywhere}.rule{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <input id="title" aria-label="Meeting title">
+    <small><span id="source"></span><button class="link" id="reset" data-a="reset" hidden>Start over</button></small>
+    <div class="row"><h2>People</h2><div id="people"><div id="chips" style="display:contents"></div>
+      <div class="find"><input id="find" placeholder="Add people" autocomplete="off" aria-label="Add people by name, role or team"><div id="results"></div></div>
+      <div id="info" hidden></div></div></div>
+    <div class="row"><h2>Length</h2><div class="len"><div id="durs" role="group" aria-label="Meeting length"></div><label class="own" id="own"><input id="custom" type="number" min="5" max="480" step="1" inputmode="numeric" placeholder="Custom" aria-label="Custom length in minutes">min</label></div></div>
+    <div class="row"><h2>Time</h2><div><div id="slots"></div><div id="detail"></div></div></div>
+    <div class="foot"><div><span id="prefsum"></span> <button class="link" id="prefbtn" data-a="prefs" aria-controls="prefs"></button></div><button id="send" class="primary">Send invite</button></div>
+    <div id="prefs" hidden><div id="rules"></div><select id="preset" aria-label="Add a preference"></select></div>
+  </div>
+  <aside aria-label="Your day"><h2><span id="dayname"></span><button class="link" data-a="week-open">Open calendar</button></h2><div class="cal" id="day"></div></aside>
+</main>
+<footer>
+  <div id="log" hidden></div>
+  <div id="reply" role="status" aria-live="polite"></div>
+  <form class="cmd" id="form"><input id="cmd" autocomplete="off" aria-label="Ask for a change" placeholder="Ask for a change, like “add Sam’s team”"><button class="primary">Go</button></form>
+</footer>
+<dialog id="dlg"></dialog>
+<dialog id="weekdlg" aria-label="Your calendar">
+  <div class="head"><h2>Your calendar</h2><div class="seg" id="weeks" role="group" aria-label="Week"></div><button data-a="week-close">Close</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="key mute"><span><i class="opt on"></i>Selected</span><span><i class="opt"></i>★ Best times</span><span><i class="works"></i>Other times that work</span><span><i class="block"></i>Blocked by a preference</span><label><input type="checkbox" id="shade"> Show when required people are busy</label></div>
+</dialog>
+<script type="module">
+/* ---------- Data from the server ---------- */
+const DB=await (await fetch('/api/data')).json();
+const P=DB.people.map(p=>({...p,con:p.contractor,first:p.name.split(' ')[0]})),by=Object.fromEntries(P.map(p=>[p.id,p]));
+const DAYS=DB.days.map(d=>+d.slice(8)),DN=['Mon','Tue','Wed','Thu','Fri'];
+const MINE=DB.myCalendar.map(e=>[e.day,e.from,e.to,e.title]);
+const BUSY=Object.fromEntries(Object.entries(DB.busy).map(([k,v])=>[k,v.map(e=>[e.day,e.from,e.to])]));
+let rid=1;
+let S={title:DB.request.title,dur:DB.request.minutes,pick:null,sent:false,fresh:[],
+  people:DB.request.invitees.map(p=>({id:p.id,why:p.why,opt:p.optional})),
+  rules:DB.preferences.map(r=>({on:true,...r,id:'r'+rid++,always:true}))};
+let hist=[],week=0,log=[],open=false,working=false,info=null,prefsOpen=false;
+
+/* ---------- Scheduling (plain code, no AI) ---------- */
+const hit=(a,b,c,d)=>a<d&&c<b;
+const ft=h=>{const t=Math.round(h*60),m=t%60,x=Math.floor(t/60);return((x+11)%12+1)+(m?':'+String(m).padStart(2,'0'):'')+(x<12?' AM':' PM')};
+const dayName=d=>`${DN[d%5]}, Jan ${DAYS[d]}`;
+const slotName=s=>`${dayName(s.d)} at ${ft(s.h)}`;
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+const nm=id=>P.filter(p=>p.first===by[id].first).length>1?by[id].name:by[id].first;
+const names=ids=>ids.length>5?`${ids.length} people`:list(ids.map(nm));
+const isBusy=(id,d,a,b)=>BUSY[id].find(x=>x[0]===d&&hit(a,b,x[1],x[2]));
+function rate(d,h){
+  const e=h+S.dur/60,req=[],opt=[];
+  for(const p of S.people)if(isBusy(p.id,d,h,e))(p.opt?opt:req).push(p.id);
+  const me=MINE.find(x=>x[0]===d&&hit(h,e,x[1],x[2]));
+  const rules=S.rules.filter(r=>r.on&&(!r.days||r.days.includes(d%5))&&hit(h,e,r.from,r.to));
+  return{d,h,e,req,opt,me,rules,ok:!req.length&&!me&&!rules.length,score:req.length*100+(me?150:0)+rules.length*130+opt.length*8+d*.9+Math.abs(h-11)*.2};
+}
+const all=()=>{const o=[];for(let d=0;d<10;d++)for(let h=9;h+S.dur/60<=17;h+=.5)o.push(rate(d,h));return o.sort((a,b)=>a.score-b.score)};
+function top4(a){const o=[];for(const s of a){if(o.some(x=>x.d===s.d&&hit(s.h,s.e,x.h,x.e))||o.filter(x=>x.d===s.d).length>1)continue;o.push(s);if(o.length>3)break}return o}
+const lenText=m=>{const x=Math.floor(m/60),r=m%60;return m<=90&&m!==60?`${m} minutes`:[x&&`${x} hour${x>1?'s':''}`,r&&`${r} minutes`].filter(Boolean).join(' ')};
+const same=(x,y)=>x.d===y.d&&x.h===y.h;
+// The times on screen: the best four, with a hand-picked time first if it isn't one of them.
+function shown(){const T=top4(all()),c=S.pick?rate(S.pick.d,S.pick.h):T[0];return T.some(s=>same(s,c))?T:[c,...T.slice(0,3)]}
+const current=()=>S.pick?rate(S.pick.d,S.pick.h):top4(all())[0];
+
+/* ---------- Actions: the only way the meeting changes, for clicks and the assistant alike ---------- */
+// Each returns a sentence. It changes S only if there is something to change.
+const inv=id=>S.people.find(p=>p.id===id);
+const fits=(s,a)=>(!a.days||a.days.includes(s.d))&&(a.at==null||s.h===a.at)&&(a.earliest==null||s.h>=a.earliest)&&(a.latest==null||s.e<=a.latest);
+const find=a=>{const l=all().filter(s=>fits(s,a));return a.soonest?l.filter(s=>s.ok).sort((x,y)=>x.d-y.d||x.h-y.h)[0]||l[0]:l[0]};
+const reasons=s=>{const o=[];if(s.req.length)o.push(`${names(s.req)} ${s.req.length>1?'are':'is'} busy`);if(s.me)o.push(`you have ${s.me[3]}`);if(s.rules.length)o.push(`it breaks “${s.rules[0].label}”`);return list(o)};
+const OPS={
+  add_people({ids,why}){const n=ids.filter(i=>!inv(i));if(!n.length)return ids.length>1?'They’re all invited already.':`${nm(ids[0])} is already invited.`;
+    S.people.unshift(...n.map(id=>({id,why,opt:false})));S.fresh.push(...n);return `Added ${names(n)}.`},
+  remove_people({ids}){const n=ids.filter(inv);if(!n.length)return 'Nobody matching that is invited.';
+    S.people=S.people.filter(p=>!n.includes(p.id));return `Removed ${names(n)}.`},
+  set_optional({ids,optional}){const n=ids.filter(i=>inv(i)&&inv(i).opt!==optional);if(!n.length)return `Nothing to change: they’re already ${optional?'optional':'required'} or not invited.`;
+    n.forEach(i=>inv(i).opt=optional);S.fresh.push(...n);return `${names(n)} ${n.length>1?'are':'is'} now ${optional?'optional':'required'}.`},
+  set_length({minutes}){if(minutes===S.dur)return `It’s already ${lenText(minutes)}.`;S.dur=minutes;if(S.pick&&S.pick.h+minutes/60>17)S.pick=null;return `Meeting is now ${lenText(minutes)}.`},
+  rename({title}){S.title=title;return 'Renamed the meeting.'},
+  move(a){const s=find(a);if(!s)return 'No time in working hours (9 to 5) fits that.';S.pick={d:s.d,h:s.h};moved=true;return `Moved to ${slotName(s)}${s.ok?'':`, but ${reasons(s)}`}.`},
+  check_time(a){const s=find(a);if(!s)return 'That’s outside working hours (9 to 5).';const c=current();if(s.d!==c.d||s.h!==c.h)extra.push({label:`Use ${slotName(s)}`,actions:[{type:'move',days:[s.d],at:s.h}]});
+    return s.ok?`${slotName(s)} works for everyone required.`:`The closest is ${slotName(s)}, but ${reasons(s)}.`},
+  check_person({id}){const c=current(),b=isBusy(id,c.d,c.h,c.e);if(!b)return `${nm(id)} is free ${slotName(c)}.`;
+    const s=all().find(s=>s.ok&&!isBusy(id,s.d,s.h,s.e));if(s)extra.push({label:`Use ${slotName(s)} instead`,actions:[{type:'move',days:[s.d],at:s.h}]});
+    return `${nm(id)} is busy ${ft(b[1])} to ${ft(b[2])} on ${dayName(b[0])}.`},
+  add_rule(r){const id='r'+rid++;S.rules.push({id,label:r.label,days:r.days,from:r.from,to:r.to,always:r.always,on:true});S.fresh.push(id);if(S.pick&&rate(S.pick.d,S.pick.h).rules.length)S.pick=null;
+    return `Added “${r.label}” ${r.always?'to your saved preferences':'for this meeting'}.`},
+  remove_rule({id}){const r=S.rules.find(x=>x.id===id);if(!r)return 'That preference is already gone.';S.rules=S.rules.filter(x=>x!==r);return `Removed “${r.label}”.`},
+  toggle_rule({id}){const r=S.rules.find(x=>x.id===id);r.on=!r.on;return `Turned ${r.on?'on':'off'} “${r.label}”.`},
+  scope_rule({id}){const r=S.rules.find(x=>x.id===id);r.always=!r.always;return r.always?`Saved “${r.label}” for every meeting.`:`“${r.label}” now applies to this meeting only.`},
+  undo(){if(!hist.length)return 'Nothing to undo.';S=JSON.parse(hist.pop());undone=true;return 'Undone.'},
+  open_send(){sending=true;return 'Check the details, then press Send invite.'}
+};
+let extra=[],moved=false,undone=false,sending=false;
+const core=()=>JSON.stringify({...S,fresh:0,sent:0});
+function perform(actions,{reply,options=[]}={}){
+  extra=[];moved=undone=sending=false;S.fresh=[];
+  const full=JSON.stringify(S),before=core(),was=current(),msgs=actions.map(a=>OPS[a.type](a));
+  const changed=core()!==before,now=current();
+  if(changed){S.sent=false;if(!undone)hist.push(full);if(was.d!==now.d||was.h!==now.h||moved)week=now.d<5?0:1;
+    if(!moved&&!undone&&(was.d!==now.d||was.h!==now.h))msgs.push(`Best time is now ${slotName(now)}.`)}
+  if(undone)S.fresh=[];
+  if(reply)msgs.push(reply);
+  say(msgs.join(' ')||'I’m not sure what to change. Try naming a person, a team or a time.',{options:[...options,...extra]});
+  render();savePrefs();if(sending)confirmSend()}
+const one=(type,a={})=>perform([{type,...a}]);
+let savedPrefs=null;
+function savePrefs(){const j=JSON.stringify(S.rules.filter(r=>r.always).map(({label,days,from,to,on})=>({label,days,from,to,on})));
+  if(savedPrefs!==null&&j!==savedPrefs)fetch('/api/preferences',{method:'PUT',body:j}).catch(()=>{});savedPrefs=j}
+function confirmSend(){const c=current(),d=$('dlg'),bad=c.req.length;
+  d.innerHTML=`<h2>Send this invite?</h2><p><b>${esc(S.title)}</b><br>${slotName(c)}, ${lenText(S.dur)}</p><p>${S.people.length} people${bad?`. <span class="bad">${esc(names(c.req))} ${bad>1?'are':'is'} busy then.</span>`:', and everyone required is free.'}</p><p class="mute">This is a demo, so no email goes out.</p><div class="end"><button data-a="close">Keep editing</button><button class="primary" data-a="sent">Send invite</button></div>`;
+  if(!d.open)d.showModal()}
+
+/* ---------- Assistant: the server's model turns text into the actions above ---------- */
+function snapshot(){const c=current(),t=s=>({day:s.d,start:s.h,end:s.e,when:slotName(s),problems:s.ok?null:reasons(s)});
+  return{title:S.title,minutes:S.dur,invited:S.people.map(p=>p.id+(p.opt?' (optional)':'')),selected:t(c),options:shown().map((s,i)=>({n:i+1,...t(s)})),rules:S.rules.map(({id,label,on,always})=>({id,label,on,always})),canUndo:hist.length>0}}
+async function run(q){q=q.trim();if(!q||working)return;working=true;log.push({q,a:null});$('cmd').value='';$('reply').innerHTML='<span class="mute">Working…</span>';$('form').querySelector('button').disabled=true;
+  try{const r=await fetch('/api/command',{method:'POST',body:JSON.stringify({text:q,state:snapshot()})}),j=await r.json();
+    if(!r.ok){say(j.error);$('cmd').value=$('cmd').value||q}else perform(j.actions,j)}
+  catch{say('Can’t reach the server. Check that it’s still running.');$('cmd').value=$('cmd').value||q}
+  working=false;$('form').querySelector('button').disabled=false}
+
+/* ---------- Drawing ---------- */
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let opts=[];
+function say(text,{options=[]}={}){opts=options;$('reply').innerHTML=`<span>${esc(text)}</span>`+options.map((o,i)=>`<button data-a="opt" data-v="${i}">${esc(o.label)}</button>`).join('')+(hist.length?'<button data-a="undo">Undo</button>':'')+(log.length?`<button data-a="log" style="margin-left:auto">${open?'Hide':'Show'} history</button>`:'');
+  if(log.length&&log.at(-1).a==null)log.at(-1).a=text;drawLog()}
+function drawLog(){$('log').hidden=!open;$('log').innerHTML=log.map(l=>`<p><b>${esc(l.q)}</b><br><span class="mute">${esc(l.a||'')}</span></p>`).join('');$('log').scrollTop=1e6}
+const PRE=[['No meetings before 10',{label:'Nothing before 10 AM',from:0,to:10,days:null}],['No meetings after 4',{label:'Nothing after 4 PM',from:16,to:24,days:null}],['No Friday afternoons',{label:'No afternoons on Fridays',from:12,to:24,days:[4]}],['Keep lunch free',{label:'Keep lunch free (12–1)',from:12,to:13,days:null}]];
+const box=(h,e)=>`top:calc(var(--r)*${(h-9)*2} + 1px);height:calc(var(--r)*${(e-h)*2} - 2px)`;
+const hours='<div class="hours">'+[9,10,11,12,13,14,15,16].map(h=>`<div>${ft(h)}</div>`).join('')+'</div>';
+function windows(d,a){const o=[];for(const s of a.filter(s=>s.ok&&s.d===d).sort((x,y)=>x.h-y.h)){const l=o.at(-1);l&&s.h<=l[1]?l[1]=s.e:o.push([s.h,s.e])}return o}
+function column(d,c,T,shade,a){const req=S.people.filter(p=>!p.opt).map(p=>p.id);let o='';
+  for(let h=9;h<17;h+=.5){const k=shade?req.filter(id=>isBusy(id,d,h,h+.5)).length:0;o+=`<button class="cell" tabindex="-1" data-a="cell" data-v="${d},${h}" style="background:color-mix(in srgb,var(--ink) ${Math.min(24,k*6)}%,transparent)" title="${ft(h)}${k?`: ${k} required busy`:''}" aria-label="${dayName(d)} ${ft(h)}"></button>`}
+  o+=S.rules.filter(r=>r.on&&(!r.days||r.days.includes(d%5))).map(r=>{const x=Math.max(9,r.from),y=Math.min(17,r.to);return x<y?`<div class="block" title="${esc(r.label)}" style="${box(x,y)}">${esc(r.label)}</div>`:''}).join('');
+  if(a)o+=windows(d,a).map(w=>`<div class="works" style="${box(...w)}"></div>`).join('');
+  o+=MINE.filter(e=>e[0]===d).map(e=>`<div class="ev" style="${box(e[1],e[2])}">${esc(e[3])}</div>`).join('');
+  o+=T.filter(s=>s.d===d&&!same(s,c)).map(s=>`<button class="opt" data-a="pick" data-v="${s.d},${s.h}" style="${box(s.h,s.e)}" title="${s.ok?'Best time':esc(reasons(s))}" aria-label="Best time, ${slotName(s)}${s.ok?'':', but '+esc(reasons(s))}">★ ${ft(s.h)}${s.ok?'':' (conflict)'}</button>`).join('');
+  if(c.d===d)o+=`<div class="opt on" style="${box(c.h,c.e)}">${top4(all()).some(s=>same(s,c))?'★ ':''}${ft(c.h)}</div>`;
+  return`<div class="col">${o}</div>`}
+// Where the time sits in the user's own day.
+function around(c){const day=MINE.filter(e=>e[0]===c.d),b=day.find(e=>e[2]===c.h),n=day.find(e=>e[1]===c.e);
+  if(!day.length)return'You have nothing else that day.';if(c.me)return'';
+  return b&&n?`Between ${b[3]} and ${n[3]}.`:b?`Right after ${b[3]}.`:n?`Right before ${n[3]}.`:''}
+function drawInfo(c){const p=info&&inv(info),box=$('info');box.hidden=!p;if(!p)return;const q=by[p.id],b=isBusy(p.id,c.d,c.h,c.e);
+  box.innerHTML=`<b>${esc(q.name)}</b><p class="mute">${esc(q.role)}${q.con?', contractor':''}</p><p>${esc(p.why)}</p>${b?`<p class="bad">Busy ${ft(b[1])} to ${ft(b[2])}</p>`:''}<button data-a="opt1" data-v="${p.id}">${p.opt?'Make required':'Make optional'}</button>`;
+  const chip=document.querySelector(`.chip[data-p="${p.id}"]`);box.style.left=Math.max(0,Math.min(chip.offsetLeft,$('people').clientWidth-250))+'px';box.style.top=chip.offsetTop+chip.offsetHeight+6+'px'}
+function render(){
+  const f=document.activeElement?.dataset?.a?{...document.activeElement.dataset}:null; // keep keyboard focus across a redraw
+  const a=all(),T=shown(),c=current(),on=S.rules.filter(r=>r.on);
+  if(document.activeElement!==$('title'))$('title').value=S.title;
+  $('source').textContent=DB.request.source+' · sample data ';$('send').textContent=S.sent?'Sent':'Send invite';$('send').disabled=S.sent;
+  $('chips').innerHTML=[...S.people].sort((x,y)=>x.opt-y.opt).map(p=>{const n=esc(nm(p.id)),b=isBusy(p.id,c.d,c.h,c.e);
+    return`<span class="chip ${p.opt?'optional':''} ${b?'busy':''} ${S.fresh.includes(p.id)?'new':''}" data-p="${p.id}"><button data-a="info" data-v="${p.id}" title="${esc(by[p.id].name)}, ${esc(by[p.id].role)}" aria-expanded="${info===p.id}">${n}${b||p.opt?` <small>${[b&&'busy',p.opt&&'optional'].filter(Boolean).join(', ')}</small>`:''}</button><button data-a="rm" data-v="${p.id}" aria-label="Remove ${esc(by[p.id].name)}">✕</button></span>`}).join('');
+  drawInfo(c);
+  const L=[30,45,60,90],own=!L.includes(S.dur);
+  $('durs').innerHTML=L.map(m=>`<button data-a="dur" data-v="${m}" aria-pressed="${m===S.dur}">${m}</button>`).join('');
+  $('own').classList.toggle('on',own);if(document.activeElement!==$('custom')||own)$('custom').value=own?S.dur:'';
+  $('slots').innerHTML=T.map(s=>`<button class="slot" data-a="pick" data-v="${s.d},${s.h}" aria-pressed="${same(s,c)}"><b>${dayName(s.d)}</b>${ft(s.h)} to ${ft(s.e)}${s.ok?'':`<small class="bad">${esc(s.req.length?`${names(s.req)} busy`:s.me?`Overlaps ${s.me[3]}`:'Breaks a preference')}</small>`}</button>`).join('');
+  $('detail').innerHTML=(c.ok?`<span>${!S.people.length?'Add people to check their calendars.':c.opt.length?`Everyone required is free. ${esc(names(c.opt))} (optional) can’t come.`:'Everyone is free.'}`:`<span class="bad">${esc(reasons(c).replace(/^./,x=>x.toUpperCase()))}.`)+` ${esc(around(c))}</span>`
+    +(c.req.length<4?c.req.map(i=>`<button data-a="opt1" data-v="${i}">Make ${esc(nm(i))} optional</button>`).join(''):'');
+  $('prefsum').textContent=on.length?`${on.length} preference${on.length>1?'s':''} applied`:'No preferences applied';$('prefsum').className=S.rules.some(r=>S.fresh.includes(r.id))?'new':'';
+  $('prefbtn').textContent=prefsOpen?'Done':'Edit';$('prefbtn').setAttribute('aria-expanded',prefsOpen);$('prefs').hidden=!prefsOpen;
+  const cost=r=>a.filter(s=>s.rules.length===1&&s.rules[0]===r&&!s.req.length&&!s.me).length;
+  $('rules').innerHTML=S.rules.map(r=>{const k=cost(r);return`<div class="rule ${r.on?'':'off'}"><label><input type="checkbox" data-rule="${r.id}" ${r.on?'checked':''}><span>${esc(r.label)}<small>${!r.on?'Off':k?`Rules out ${k} open time${k>1?'s':''}`:'Rules out no open times'}</small></span></label><button data-a="scope" data-v="${r.id}" title="Switch between this meeting and always">${r.always?'Always':'This meeting'}</button><button class="x" data-a="unrule" data-v="${r.id}" aria-label="Remove ${esc(r.label)}">✕</button></div>`}).join('');
+  $('preset').innerHTML='<option value="">Add a preference…</option>'+PRE.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+  $('dayname').textContent=dayName(c.d);$('day').innerHTML=hours+column(c.d,c,T,false);
+  const best=top4(a),stars=i=>best.filter(s=>(s.d<5?0:1)===i).length;
+  $('weeks').innerHTML=['Jan 4–8','Jan 11–15'].map((x,i)=>`<button data-a="week" data-v="${i}" aria-pressed="${i===week}">${x}${stars(i)?` <span aria-label="${stars(i)} best times">★ ${stars(i)}</span>`:''}</button>`).join('');
+  $('cal').innerHTML='<div></div>'+DN.map((x,i)=>`<div class="day">${x} ${DAYS[week*5+i]}</div>`).join('')+hours+DN.map((x,i)=>column(week*5+i,c,T,$('shade').checked,a)).join('');
+  if(f&&!document.activeElement?.dataset?.a)document.querySelector(`[data-a="${f.a}"]${f.v?`[data-v="${f.v}"]`:''}`)?.focus({preventScroll:true});
+}
+const clean=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function drawFind(){const q=clean($('find').value),r=q?P.filter(p=>!S.people.some(x=>x.id===p.id)&&clean(p.name+' '+p.role+' '+p.team).includes(q)).slice(0,6):[];
+  $('results').innerHTML=r.map(p=>`<button data-a="add" data-v="${p.id}">${esc(p.name)}<br><small>${esc(p.role)}</small></button>`).join('')||(q?'<p class="mute" style="padding:10px">No one else matches.</p>':'')}
+
+/* ---------- Events ---------- */
+const closeInfo=()=>{if(info){info=null;$('info').hidden=true}};
+const use=(d,at)=>{$('weekdlg').close();one('move',{days:[d],at})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!e.target.closest('#info')&&b?.dataset.a!=='info')closeInfo();if(!b){if(!e.target.closest('.find'))$('results').innerHTML='';return}
+  const v=b.dataset.v;
+  ({undo:()=>one('undo'),dur:()=>one('set_length',{minutes:+v}),rm:()=>one('remove_people',{ids:[v]}),opt1:()=>one('set_optional',{ids:[v],optional:!inv(v).opt}),
+    add:()=>{one('add_people',{ids:[v],why:'You added'});$('find').value='';$('results').innerHTML='';$('find').focus()},
+    pick:()=>use(...v.split(',').map(Number)),
+    cell:()=>{const[d,h]=v.split(',').map(Number);
+      // In a blue band, clicking near its end uses the last start that works. Anywhere else is taken as clicked, ending by 5.
+      const ok=b.closest('#cal')?all().filter(s=>s.ok&&s.d===d&&s.h<=h&&h<s.e).sort((x,y)=>y.h-x.h)[0]:null;
+      use(d,ok?ok.h:Math.min(h,Math.floor((17-S.dur/60)*2)/2))},
+    info:()=>{info=info===v?null:v;render()},prefs:()=>{prefsOpen=!prefsOpen;render()},'week-open':()=>{week=current().d<5?0:1;render();$('weekdlg').showModal()},'week-close':()=>$('weekdlg').close(),
+    week:()=>{week=+v;render()},unrule:()=>one('remove_rule',{id:v}),scope:()=>one('scope_rule',{id:v}),
+    opt:()=>perform(opts[+v].actions),log:()=>{open=!open;b.textContent=(open?'Hide':'Show')+' history';drawLog()},
+    reset:async()=>{await fetch('/api/preferences',{method:'DELETE'});location.reload()},
+    close:()=>$('dlg').close(),sent:()=>{$('dlg').close();const c=current();S.pick={d:c.d,h:c.h};S.sent=true;S.fresh=[];say(`Invite sent to ${S.people.length} people for ${slotName(c)} (demo, nothing was emailed).`);render()}})[b.dataset.a]?.()});
+$('send').onclick=confirmSend;
+$('form').onsubmit=e=>{e.preventDefault();run($('cmd').value)};
+$('find').oninput=drawFind;
+$('find').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click();if(e.key==='Escape'){$('find').value='';drawFind()}};
+$('shade').onchange=render;
+$('custom').onfocus=$('custom').onclick=()=>setTimeout(()=>$('custom').select()); // typing replaces the old length
+$('custom').onchange=e=>{const m=Number(e.target.value);if(e.target.value===''){render();return}
+  if(Number.isInteger(m)&&m>=5&&m<=480){e.target.blur();one('set_length',{minutes:m})}else{say('Enter a whole number of minutes, from 5 to 480 (8 hours).');e.target.select()}};
+$('title').onchange=e=>{const t=e.target.value.trim();t&&t!==S.title?one('rename',{title:t}):e.target.value=S.title};
+$('preset').onchange=e=>{if(e.target.value!=='')one('add_rule',{...PRE[e.target.value][1],always:true})};
+$('rules').onchange=e=>{if(e.target.dataset.rule)one('toggle_rule',{id:e.target.dataset.rule})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeInfo();if(e.key==='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('cmd').focus()}});
+$('reset').hidden=!new URLSearchParams(location.search).has('demo');
+render();savePrefs();say('Filled in from your email thread. Check it over, change what you need, then send.');
+</script>
+</body>
+</html>
