@@ -1,0 +1,16 @@
+{
+  "name": "meeting-dashboard",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/validate.test.js",
+    "check:agent": "node test/agent-check.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.358"
+  }
+}

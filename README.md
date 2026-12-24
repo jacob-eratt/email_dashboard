@@ -1,22 +1,28 @@
-# Email dashboard
+# Meeting dashboard
 
-A website dashboard for compliance alerts. When a group is flagged as non-compliant, the dashboard finds a time when the group's members can meet and emails each of them a calendar invite.
+A local demo of scheduling a meeting by clicking, typing, or both. It opens with a meeting already filled in from an email thread; you adjust it and send. All people and calendars are made up, and no email is sent.
 
-This is a demo. The people, calendars, alerts and emails are all mock data, and no email is really sent.
+## Run
+
+```
+npm install
+npm start
+```
+
+Open http://localhost:3000. Requires Node 20 or later.
+
+The assistant uses this computer's Claude Code sign-in. It is for the signed-in person only, so the server accepts requests from this computer alone. If anyone else will use the demo, set `ANTHROPIC_API_KEY`, which is used instead. `AGENT_MODEL` changes the model.
 
 ## How it works
 
-1. **Trigger an alert.** A button raises a non-compliance alert for a group. It stands in for a check that would run at the end of the day.
-2. **Pick a time.** The dashboard compares the members' calendars and suggests three times. If no time suits everyone, it suggests the ones that the fewest people would miss.
-3. **Send the invite.** The meeting appears on the schedule, and one invite per person appears in a mock outbox.
-4. **Change the meeting.** Edit the time, length or people by hand, or ask the chatbot, for example "Move it to 3 PM tomorrow". Changes apply right away and can be undone.
+- `data/db.json` is the database: people, calendars, the incoming meeting request and starting preferences.
+- `public/index.html` is the dashboard. Every change goes through one list of actions (`OPS`), whether it came from a click or the assistant.
+- `lib/agent.js` sends typed requests to the model, which answers with actions from that list. `lib/validate.js` drops anything invalid.
+- Finding and ranking times is ordinary code. The model never decides who is free.
 
-## Status
+"Always" preferences are saved to `data/saved-preferences.json`. To clear them, open http://localhost:3000/?demo and use "Start over".
 
-- [x] Dashboard interface with mock data (built, not yet in this repository)
-- [ ] Add the dashboard code to this repository
-- [ ] Connect the chatbot to an AI model. Until then it follows simple requests using fixed rules.
+## Check
 
-## Built with
-
-Next.js, React and TypeScript.
+- `npm test` checks the validation.
+- `npm run check:agent` sends 18 real requests to the model.
